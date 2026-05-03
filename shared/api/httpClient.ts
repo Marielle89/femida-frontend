@@ -45,6 +45,12 @@ async function httpRequest<T>(
         body: body ? JSON.stringify(body) : undefined,
     })
 
+    if (response.status === 401) {
+        localStorage.clear()
+        window.location.href = '/login'
+        throw new Error('Unauthorized')
+    }
+
     if (!response.ok) {
         throw new Error('Request failed')
     }
