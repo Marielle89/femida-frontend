@@ -1,0 +1,25 @@
+services:
+  frontend:
+    container_name: femida-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    command: ["npm", "run", "dev", "--", "-H", "0.0.0.0", "-p", "3000"]
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - femida-node-modules:/app/node_modules
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5780
+      WATCHPACK_POLLING: "true"
+    networks:
+      - femida-network
+
+volumes:
+  femida-node-modules:
+
+networks:
+  femida-network:
+    external: true
