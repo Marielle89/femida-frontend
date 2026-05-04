@@ -16,7 +16,7 @@ export function MetricsOverview({ metrics }: Props) {
 
             <MetricCard
                 title="Cycle Time"
-                value={metrics.cycleTimeCount}
+                value={metrics.cycleTimeMinutes}
                 description="Кількість MR у вибірці"
             />
 
@@ -28,19 +28,19 @@ export function MetricsOverview({ metrics }: Props) {
 
             <MetricCard
                 title="Time to First Response"
-                value={metrics.timeToFirstResponseCount}
+                value={metrics.timeToFirstResponseMinutes}
                 description="MR з першою реакцією"
             />
 
             <MetricCard
                 title="Review Time"
-                value={metrics.reviewTimeCount}
+                value={metrics.reviewTimeMinutes}
                 description="MR з review time"
             />
 
             <MetricCard
                 title="Rework Rate"
-                value={metrics.reworkRateCount}
+                value={metrics.reworkRatePercent}
                 description="MR з rework метрикою"
             />
         </div>

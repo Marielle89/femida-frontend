@@ -18,9 +18,9 @@ export type MetricItem = {
 
 export type DashboardMetrics = {
     leadTime: LeadTimeSummary
-    cycleTimeCount: number
+    cycleTimeMinutes: number
     throughputCount: number
-    timeToFirstResponseCount: number
-    reviewTimeCount: number
-    reworkRateCount: number
+    timeToFirstResponseMinutes: number
+    reviewTimeMinutes: number
+    reworkRatePercent: number
 }

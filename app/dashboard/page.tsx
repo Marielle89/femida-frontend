@@ -12,6 +12,7 @@ export default function DashboardPage() {
     const [selectedProjectId, setSelectedProjectId] = useState('')
     const [metrics, setMetrics] = useState<DashboardMetrics | null>(null)
     const [loading, setLoading] = useState(false)
+    const [sourceBranch, setSourceBranch] = useState('master')
 
     useEffect(() => {
         console.log('Dashboard mounted')
@@ -39,11 +40,11 @@ export default function DashboardPage() {
 
         getDashboardMetrics({
             project_id: selectedProjectId,
-            target_branch: 'master',
+            target_branch: sourceBranch,
         })
             .then(setMetrics)
             .finally(() => setLoading(false))
-    }, [selectedProjectId])
+    }, [selectedProjectId, sourceBranch])
 
     return (
         <main className="p-6 bg-gray-100 min-h-screen">
@@ -57,25 +58,40 @@ export default function DashboardPage() {
                 </p>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
-                <label className="block text-sm text-gray-500 mb-2">
-                    Репозиторій
-                </label>
+            <div className="bg-white rounded-lg shadow-sm border p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label className="block text-sm text-gray-500 mb-2">
+                        Репозиторій
+                    </label>
 
-                <select
-                    className="border rounded px-3 py-2 w-full max-w-md"
-                    value={selectedProjectId}
-                    onChange={(event) => setSelectedProjectId(event.target.value)}
-                >
-                    {repositories.map((repository) => (
-                        <option
-                            key={repository.external_id}
-                            value={repository.external_id}
-                        >
-                            {repository.name} ({repository.full_path})
-                        </option>
-                    ))}
-                </select>
+                    <select
+                        className="border rounded px-3 py-2 w-full"
+                        value={selectedProjectId}
+                        onChange={(event) => setSelectedProjectId(event.target.value)}
+                    >
+                        {repositories.map((repository) => (
+                            <option
+                                key={repository.external_id}
+                                value={repository.external_id}
+                            >
+                                {repository.name} ({repository.full_path})
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label className="block text-sm text-gray-500 mb-2">
+                        Source branch
+                    </label>
+
+                    <input
+                        className="border rounded px-3 py-2 w-full"
+                        value={sourceBranch}
+                        onChange={(event) => setSourceBranch(event.target.value)}
+                        placeholder="master"
+                    />
+                </div>
             </div>
 
             {loading && <p>Завантаження метрик...</p>}
