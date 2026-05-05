@@ -37,21 +37,23 @@ export function MetricsOverview({ metrics }: { metrics: DashboardMetrics }) {
     const leadTimeDescription =
         metrics.leadTime.count === 0
             ? 'Немає даних для розрахунку'
-            : `На основі ${metrics.leadTime.count} merge request`
+            : metrics.leadTime.count < 3
+                ? `Недостатньо даних (${metrics.leadTime.count} MR)`
+                : `На основі ${metrics.leadTime.count} merge request`
 
     return (
         <div className="space-y-6">
             <section>
                 <h2 className="mb-3 text-lg font-semibold text-gray-900">
-                    Швидкість доставки
+                    Загальні показники репозиторію
                 </h2>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <MetricCard
-                        title="Lead Time"
-                        value={leadTimeValue}
-                        description={leadTimeDescription}
-                    />
+                    {/*<MetricCard*/}
+                    {/*    title="Lead Time"*/}
+                    {/*    value={leadTimeValue}*/}
+                    {/*    description={leadTimeDescription}*/}
+                    {/*/>*/}
 
                     <MetricCard
                         title="Cycle Time"
@@ -69,34 +71,6 @@ export function MetricsOverview({ metrics }: { metrics: DashboardMetrics }) {
 
             <section>
                 <h2 className="mb-3 text-lg font-semibold text-gray-900">
-                    Review-процес
-                </h2>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <MetricCard
-                        title="Time to First Response"
-                        value={formatMinutes(metrics.timeToFirstResponseAverageMinutes)}
-                        description={
-                            metrics.timeToFirstResponseAverageMinutes === null
-                                ? 'Немає релевантних коментарів або approve-подій'
-                                : 'Середній час до першої реакції'
-                        }
-                    />
-
-                    <MetricCard
-                        title="Review Time"
-                        value={formatMinutes(metrics.reviewTimeAverageMinutes)}
-                        description={
-                            metrics.reviewTimeAverageMinutes === null
-                                ? 'Немає релевантних коментарів або approve-подій'
-                                : 'Середня тривалість review-процесу'
-                        }
-                    />
-                </div>
-            </section>
-
-            <section>
-                <h2 className="mb-3 text-lg font-semibold text-gray-900">
                     Якість змін
                 </h2>
 
@@ -104,7 +78,11 @@ export function MetricsOverview({ metrics }: { metrics: DashboardMetrics }) {
                     <MetricCard
                         title="Rework Rate"
                         value={formatRate(metrics.reworkRateAverage)}
-                        description="Середній рівень доопрацювань"
+                        description={
+                            metrics.reworkRateAverage === null
+                                ? 'Немає даних для розрахунку'
+                                : 'Середній рівень доопрацювань'
+                        }
                     />
                 </div>
             </section>
