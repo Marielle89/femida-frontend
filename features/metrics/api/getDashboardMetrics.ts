@@ -3,38 +3,9 @@ import {
     DashboardMetrics,
     LeadTimeSummary,
     MetricRequest,
+    MinutesMetric,
+    ReworkRateMetric,
 } from '../types'
-
-type CycleTimeMetric = {
-    merge_request_id: string
-    project_id: string
-    cycle_time_minutes: number
-}
-
-type ThroughputMetric = {
-    merge_request_id: string
-    project_id: string
-    merged_at: string
-}
-
-type TimeToFirstResponseMetric = {
-    merge_request_id: string
-    project_id: string
-    first_response_at: string
-    time_to_first_response_minutes: number
-}
-
-type ReviewTimeMetric = {
-    merge_request_id: string
-    project_id: string
-    review_time_minutes: number
-}
-
-type ReworkRateMetric = {
-    merge_request_id: string
-    project_id: string
-    rework_rate_percent: number
-}
 
 async function postMetric<T>(url: string, body: MetricRequest): Promise<T> {
     return httpPost<T>(url, body, {
@@ -42,74 +13,79 @@ async function postMetric<T>(url: string, body: MetricRequest): Promise<T> {
     })
 }
 
-function average(values: number[]): number {
-    if (values.length === 0) {
-        return 0
+function extractMinutes(metric: MinutesMetric): number | null {
+    for (const [key, value] of Object.entries(metric)) {
+        if (key.endsWith('_minutes') && typeof value === 'number') {
+            return value
+        }
     }
 
-    return Math.round(
-        values.reduce((sum, value) => sum + value, 0) / values.length,
-    )
+    return null
+}
+
+function average(values: number[]): number | null {
+    if (values.length === 0) {
+        return null
+    }
+
+    return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
+}
+
+function averageMinutes(metrics: MinutesMetric[]): number | null {
+    const values = metrics
+        .map(extractMinutes)
+        .filter((value): value is number => value !== null)
+
+    return average(values)
+}
+
+function averageReworkRate(metrics: ReworkRateMetric[]): number | null {
+    const values = metrics
+        .map((metric) => {
+            if (typeof metric.rework_rate_percent === 'number') {
+                return metric.rework_rate_percent
+            }
+
+            if (typeof metric.rework_rate === 'number') {
+                return metric.rework_rate
+            }
+
+            if (typeof metric.value === 'number') {
+                return metric.value
+            }
+
+            return null
+        })
+        .filter((value): value is number => value !== null)
+
+    return average(values)
 }
 
 export async function getDashboardMetrics(
     request: MetricRequest,
 ): Promise<DashboardMetrics> {
-    const leadTime = await postMetric<LeadTimeSummary>(
-        '/metrics/lead-time/summary',
-        request,
-    )
+    const [
+        leadTime,
+        cycleTime,
+        throughput,
+        timeToFirstResponse,
+        reviewTime,
+        reworkRate,
+    ] = await Promise.all([
+        postMetric<LeadTimeSummary>('/metrics/lead-time/summary', request),
+        postMetric<MinutesMetric[]>('/metrics/cycle-time', request),
+        postMetric<unknown[]>('/metrics/throughput', request),
+        postMetric<MinutesMetric[]>('/metrics/time-to-first-response', request),
+        postMetric<MinutesMetric[]>('/metrics/review-time', request),
+        postMetric<ReworkRateMetric[]>('/metrics/rework-rate', request),
+    ])
 
-    const cycleTime = await postMetric<CycleTimeMetric[]>(
-        '/metrics/cycle-time',
-        request,
-    )
-
-    const throughput = await postMetric<ThroughputMetric[]>(
-        '/metrics/throughput',
-        request,
-    )
-
-    const timeToFirstResponse = await postMetric<TimeToFirstResponseMetric[]>(
-        '/metrics/time-to-first-response',
-        request,
-    )
-
-    const reviewTime = await postMetric<ReviewTimeMetric[]>(
-        '/metrics/review-time',
-        request,
-    )
-
-    const reworkRate = await postMetric<ReworkRateMetric[]>(
-        '/metrics/rework-rate',
-        request,
-    )
-    console.log('timeToFirstResponse RAW:', timeToFirstResponse)
-    console.log(
-        'mapped:',
-        timeToFirstResponse.map(item => item.time_to_first_response_minutes)
-    )
     return {
         leadTime,
-
-        cycleTimeMinutes: average(
-            cycleTime.map((item) => item.cycle_time_minutes),
-        ),
-
+        cycleTimeAverageMinutes: averageMinutes(cycleTime),
         throughputCount: throughput.length,
-
-        timeToFirstResponseMinutes: average(
-            timeToFirstResponse.map(
-                (item) => item.time_to_first_response_minutes,
-            ),
-        ),
-
-        reviewTimeMinutes: average(
-            reviewTime.map((item) => item.review_time_minutes),
-        ),
-
-        reworkRatePercent: average(
-            reworkRate.map((item) => item.rework_rate_percent),
-        ),
+        timeToFirstResponseAverageMinutes: averageMinutes(timeToFirstResponse),
+        reviewTimeAverageMinutes: averageMinutes(reviewTime),
+        reworkRateAverage: averageReworkRate(reworkRate),
     }
 }

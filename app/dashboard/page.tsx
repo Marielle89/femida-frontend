@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { AppLayout } from '@/shared/layout/AppLayout'
 import { getRepositories } from '@/features/repositories/api/getRepositories'
 import { CodeRepository } from '@/features/repositories/types'
 import { getDashboardMetrics } from '@/features/metrics/api/getDashboardMetrics'
@@ -15,11 +16,8 @@ export default function DashboardPage() {
     const [sourceBranch, setSourceBranch] = useState('master')
 
     useEffect(() => {
-        console.log('Dashboard mounted')
-
         getRepositories()
             .then((repositories) => {
-                console.log('repositories', repositories)
                 setRepositories(repositories)
 
                 if (repositories.length > 0) {
@@ -27,7 +25,7 @@ export default function DashboardPage() {
                 }
             })
             .catch((error) => {
-                console.error('failed to load repositories', error)
+                console.error('Failed to load repositories', error)
             })
     }, [])
 
@@ -47,25 +45,21 @@ export default function DashboardPage() {
     }, [selectedProjectId, sourceBranch])
 
     return (
-        <main className="p-6 bg-gray-100 min-h-screen">
-            <div className="mb-6">
-                <h1 className="text-2xl font-semibold text-gray-900">
-                    Dashboard
-                </h1>
+        <AppLayout>
+            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
 
-                <p className="text-sm text-gray-500 mt-1">
-                    Огляд інженерних метрик для вибраного репозиторію
-                </p>
-            </div>
+            <p className="mt-2 text-gray-500">
+                Огляд інженерних метрик для вибраного репозиторію
+            </p>
 
-            <div className="bg-white rounded-lg shadow-sm border p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="mt-6 grid grid-cols-1 gap-4 rounded-xl border bg-white p-5 md:grid-cols-2">
                 <div>
-                    <label className="block text-sm text-gray-500 mb-2">
+                    <label className="mb-2 block text-sm text-gray-500">
                         Репозиторій
                     </label>
 
                     <select
-                        className="border rounded px-3 py-2 w-full"
+                        className="w-full rounded border px-3 py-2"
                         value={selectedProjectId}
                         onChange={(event) => setSelectedProjectId(event.target.value)}
                     >
@@ -78,25 +72,37 @@ export default function DashboardPage() {
                             </option>
                         ))}
                     </select>
+                    {repositories.length === 0 && (
+                        <p className="mt-3 text-sm text-gray-500">
+                            Немає збережених репозиторіїв. Спочатку додай репозиторій на сторінці Repositories.
+                        </p>
+                    )}
                 </div>
 
                 <div>
-                    <label className="block text-sm text-gray-500 mb-2">
-                        Source branch
+                    <label className="mb-2 block text-sm text-gray-500">
+                        Гілка для аналізу
                     </label>
 
                     <input
-                        className="border rounded px-3 py-2 w-full"
+                        className="w-full rounded border px-3 py-2"
                         value={sourceBranch}
                         onChange={(event) => setSourceBranch(event.target.value)}
-                        placeholder="master"
                     />
                 </div>
             </div>
 
-            {loading && <p>Завантаження метрик...</p>}
+            {loading && (
+                <div className="mt-4 text-sm text-gray-500">
+                    Завантаження метрик...
+                </div>
+            )}
 
-            {!loading && metrics && <MetricsOverview metrics={metrics} />}
-        </main>
+            {metrics && (
+                <div className="mt-8">
+                    <MetricsOverview metrics={metrics} />
+                </div>
+            )}
+        </AppLayout>
     )
 }
