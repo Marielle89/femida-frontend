@@ -81,7 +81,7 @@ export default function RepositoriesPage() {
                 <div className="mt-4 flex gap-3">
                     <input
                         className="w-full rounded border px-3 py-2"
-                        placeholder="Наприклад: paycord"
+                        placeholder="Наприклад: femida"
                         value={namespace}
                         onChange={(event) => setNamespace(event.target.value)}
                     />
